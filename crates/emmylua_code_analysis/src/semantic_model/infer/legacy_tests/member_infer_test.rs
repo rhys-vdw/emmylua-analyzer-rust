@@ -603,4 +603,41 @@ mod test {
         assert_eq!(ws.expr_ty("a"), LuaType::Integer);
         assert_eq!(ws.expr_ty("b"), ws.ty("string?"));
     }
+
+    #[test]
+    fn test_class_on_member_assignment() {
+        let mut ws = VirtualWorkspace::new();
+
+        ws.def(
+            r#"
+        Ns = {}
+
+        ---@class Ns.Point
+        Ns.Point = { x = 1 }
+
+        local t = {}
+        ---@class Local.Thing
+        t.thing = {}
+
+        ---@enum Ns.Kind
+        Ns.Kind = {
+            ONE = 1,
+        }
+
+        a = Ns.Point
+        b = t.thing
+        c = Ns.Kind.ONE
+        d = Ns.Point.x
+        "#,
+        );
+
+        let a = ws.expr_ty("a");
+        let b = ws.expr_ty("b");
+        let c = ws.expr_ty("c");
+        let d = ws.expr_ty("d");
+        assert_eq!(ws.humanize_type(a), "Ns.Point");
+        assert_eq!(ws.humanize_type(b), "Local.Thing");
+        assert_eq!(ws.humanize_type(c), "1");
+        assert_eq!(ws.humanize_type(d), "1");
+    }
 }
