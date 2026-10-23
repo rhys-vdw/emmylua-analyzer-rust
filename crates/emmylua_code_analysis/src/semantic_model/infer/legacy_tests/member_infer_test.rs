@@ -640,4 +640,24 @@ mod test {
         assert_eq!(ws.humanize_type(c), "1");
         assert_eq!(ws.humanize_type(d), "1");
     }
+
+    #[test]
+    fn test_field_object_type_keeps_its_shape() {
+        let mut ws = VirtualWorkspace::new();
+
+        ws.def(
+            r#"
+        ---@class Light
+        ---@field decay { red: number, green: number }
+
+        ---@type Light
+        local light
+
+        a = light.decay
+        "#,
+        );
+
+        let a = ws.expr_ty("a");
+        assert_eq!(ws.humanize_type(a), "{ green: number, red: number }");
+    }
 }
