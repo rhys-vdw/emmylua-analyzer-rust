@@ -1,7 +1,9 @@
 pub use crate::cmd_args::Format;
+pub use crate::init::load_workspace;
 use crate::init::setup_logger;
 pub use clap::Parser;
 pub use cmd_args::*;
+use emmylua_code_analysis::EmmyLuaAnalysis;
 
 mod cmd_args;
 mod common;
@@ -11,6 +13,12 @@ mod html_generator;
 mod init;
 mod json_generator;
 mod markdown_generator;
+
+/// The documentation export of an analysis, as `--output-format json` writes it. Unlike
+/// `run_doc_cli`, it writes no files and sets up no logger, so it can be called repeatedly.
+pub fn export_json(analysis: &EmmyLuaAnalysis) -> Result<serde_json::Value, serde_json::Error> {
+    json_generator::export_value(analysis)
+}
 
 #[allow(unused)]
 pub fn run_doc_cli(mut cmd_args: CmdArgs) -> Result<(), Box<dyn std::error::Error>> {

@@ -1,9 +1,6 @@
 use emmylua_code_analysis::VirtualWorkspace;
 use serde_json::{Value, json};
 
-use crate::doc_model::DocModel;
-use crate::json_generator::export::export;
-
 /// The JSON export of a single Lua file.
 fn export_json(code: &str) -> Value {
     export_files(&[code])
@@ -15,8 +12,7 @@ fn export_files(files: &[&str]) -> Value {
     for code in files {
         ws.def(code);
     }
-    let model = DocModel::build(&ws.analysis);
-    serde_json::to_value(export(&model, ws.analysis.emmyrc.clone())).expect("export serializes")
+    crate::export_json(&ws.analysis).expect("export serializes")
 }
 
 fn find<'a>(json: &'a Value, section: &str, name: &str) -> &'a Value {
